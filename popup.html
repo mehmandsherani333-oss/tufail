@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Notes & Snapshot</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <div class="glass-container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+          <rect x="2" y="6" width="14" height="12" rx="2" />
+        </svg>
+        <h1>Smart Notes</h1>
+      </div>
+      <div class="header-right">
+        <button id="popoutBtn" class="icon-btn" title="Detach to Desktop Window">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        </button>
+        <div class="status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabRecord" onclick="switchTab('record')">🎙️ Record</button>
+      <button class="tab-btn" id="tabSnap" onclick="switchTab('snap')">📸 Snapshot</button>
+      <button class="tab-btn" id="tabFolder" onclick="switchTab('folder')">📁 Folder</button>
+    </div>
+
+    <!-- TAB: RECORD -->
+    <div id="tabRecordContent" class="tab-content active">
+
+      <!-- Language Select -->
+      <div class="lang-row">
+        <label for="langSelect">🌐 Transcribe Language:</label>
+        <select id="langSelect">
+          <option value="ur-PK">Urdu (اردو) - Default</option>
+          <option value="en-US">English</option>
+          <option value="hi-IN">Hindi (हिंदी)</option>
+          <option value="ar-SA">Arabic</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="es-ES">Spanish</option>
+          <option value="zh-CN">Chinese</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="ko-KR">Korean</option>
+          <option value="ru-RU">Russian</option>
+        </select>
+      </div>
+
+      <!-- Video Audio Tip -->
+      <div id="audioTip" class="system-tip" style="background: rgba(255,100,100,0.15); border: 1px solid rgba(255,100,100,0.4); padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; line-height: 1.5;">
+        🚨 <b>Bohat Zaroori Hidayat:</b><br/>
+        1. <b>Doosre Tab (YouTube) Par Janay Ke Liye:</b> Agar aap recording start kar ke doosre tab par jayenge to ye band ho jayega! Pehle opar <b>Popout ↗️</b> button dabayen taake ye fix rahay aur band na ho.<br/>
+        2. <b>Video Ki Awaz (Notes Ke Liye):</b> Chrome Extension hamesha <b>Microphone</b> se notes banati hai. Isliye <b>Headphones nikal den</b> aur laptop ke speaker ka volume full rakhen taake mic us video ki awaz asani se sun kar likh sakay!
+      </div>
+
+      <!-- Auto Snapshot Toggle -->
+      <div class="lang-row">
+        <label class="switch-control">
+          <input type="checkbox" id="autoSnapToggle">
+          <span class="slider"></span>
+        </label>
+        <span class="label-text">📸 Auto-Snapshot (every 30s)</span>
+      </div>
+
+      <!-- Video Recording Button -->
+      <button id="startBtn" class="btn-record" onclick="toggleRecording()">
+        <span class="record-icon">🎥</span>
+        <span id="recordBtnText">Start Screen Recording</span>
+      </button>
+
+      <!-- Timer / Recording Info -->
+      <div id="recordingTimer" class="interim-box hidden">
+        <span class="interim-label">⏺ RECORDING VIDEO:</span>
+        <span id="timerText">00:00</span>
+      </div>
+
+      <!-- Transcript area -->
+      <div class="notes-container">
+        <div class="notes-header">
+          <h3>📝 Live Transcript</h3>
+          <div class="notes-actions">
+            <button class="mini-btn" id="formatBtn" onclick="triggerFormat()">✨ Format</button>
+            <button class="mini-btn" id="clearBtn" onclick="clearNotes()">🗑 Clear</button>
+            <button class="mini-btn" id="saveBtn" onclick="saveNotes()">💾 Save</button>
+            <button class="mini-btn" id="copyBtn" onclick="copyNotes()">📋 Copy</button>
+          </div>
+        </div>
+        <textarea id="notesArea"
+          placeholder="Click 'Start Recording' — transcription will appear here in real-time..."></textarea>
+      </div>
+
+      <!-- Save success toast -->
+      <div id="toast" class="toast hidden">✅ Saved to file!</div>
+    </div>
+
+    <!-- TAB: SNAPSHOT -->
+    <div id="tabSnapContent" class="tab-content hidden">
+      <button id="snapBtn" class="btn secondary full-action" onclick="takeSnapshot()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+        Take Beautiful Snapshot
+      </button>
+      <div id="capturePreview" class="hidden">
+        <h3>🖼 Beautiful Snapshot</h3>
+        <img id="previewImg" src="" alt="Snapshot Preview" />
+        <button id="downloadBtn" class="btn full-width">⬇️ Download Snapshot</button>
+      </div>
+    </div>
+
+    <!-- TAB: FOLDER STRUCTURE -->
+    <div id="tabFolderContent" class="tab-content hidden">
+      <div class="folder-header">
+        <h3>📂 Extension File Structure</h3>
+        <p class="folder-sub">Files created step-by-step (in order):</p>
+      </div>
+      <div class="folder-tree" id="folderTree"></div>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
